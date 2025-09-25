@@ -72,7 +72,7 @@ export default function FeaturesSection() {
   return (
     <section ref={sectionRef} className="py-20 lg:py-32">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div ref={titleRef} className="text-center mb-12 opacity-0">
+        <div ref={titleRef} className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Core Features of the SuperApp</h2>
           <p className="mt-4 text-lg text-muted-foreground">A suite of powerful tools to combat counterfeiting and build consumer trust.</p>
         </div>
