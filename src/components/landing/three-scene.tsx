@@ -72,6 +72,7 @@ const ThreeScene = () => {
     canGroup.add(wireframe);
 
     scene.add(canGroup);
+    canGroup.position.x = -5; // Start can on the left
     canGroup.rotation.x = 0.2;
     canGroup.rotation.z = -0.1;
     
@@ -118,7 +119,7 @@ const ThreeScene = () => {
       },
     });
 
-    tl.to(canGroup.position, { y: -12 })
+    tl.to(canGroup.position, { x: 5 }) // Move can from left to right
       .to(canGroup.rotation, { x: -0.5, z: 0.2 }, 0);
 
     const clock = new THREE.Clock();
