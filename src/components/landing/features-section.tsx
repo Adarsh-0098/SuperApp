@@ -81,7 +81,7 @@ export default function FeaturesSection() {
             <Card 
               key={index} 
               ref={el => cardsRef.current[index] = el}
-              className="bg-card border-border/50 hover:border-primary/50 hover:box-glow-primary transition-all duration-300 opacity-0"
+              className="bg-card border-border/50 hover:border-primary/50 hover:box-glow-primary transition-all duration-300"
             >
               <CardHeader>
                 <div className="mb-4">{feature.icon}</div>
