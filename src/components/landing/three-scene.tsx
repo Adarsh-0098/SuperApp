@@ -25,17 +25,38 @@ const ThreeScene = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
+    // Stars
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 10000;
+    const positions = new Float32Array(starCount * 3);
+
+    for (let i = 0; i < starCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 100;
+    }
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    
+    const starMaterial = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.05,
+      transparent: true,
+      opacity: 0.8,
+    });
+    
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene.add(stars);
+
+
     const canGroup = new THREE.Group();
     const geometry = new THREE.CylinderGeometry(1, 1, 3, 32);
 
     const material = new THREE.MeshStandardMaterial({
       color: '#0a2f3c',
-      metalness: 0.8,
-      roughness: 0.2,
+      metalness: 0.9,
+      roughness: 0.1,
       emissive: '#7DF9FF',
-      emissiveIntensity: 0.2,
+      emissiveIntensity: 0.25,
       transparent: true,
-      opacity: 0.7
+      opacity: 0.8
     });
     const can = new THREE.Mesh(geometry, material);
     canGroup.add(can);
@@ -44,7 +65,7 @@ const ThreeScene = () => {
       color: '#7DF9FF',
       wireframe: true,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.2,
     });
     const wireframe = new THREE.Mesh(geometry, wireframeMaterial);
     wireframe.scale.set(1.001, 1.001, 1.001);
@@ -89,6 +110,8 @@ const ThreeScene = () => {
       const elapsedTime = clock.getElapsedTime();
       
       canGroup.position.y += Math.sin(elapsedTime * 0.5) * 0.001;
+      stars.rotation.y = elapsedTime * 0.01;
+      stars.rotation.x = elapsedTime * 0.005;
 
       renderer.render(scene, camera);
       window.requestAnimationFrame(tick);
@@ -110,6 +133,8 @@ const ThreeScene = () => {
       geometry.dispose();
       material.dispose();
       wireframeMaterial.dispose();
+      starGeometry.dispose();
+      starMaterial.dispose();
     };
   }, []);
 
