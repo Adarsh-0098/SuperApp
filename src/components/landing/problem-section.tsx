@@ -66,7 +66,7 @@ export default function ProblemSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="py-20 lg:py-32">
+    <section ref={sectionRef} className="py-20 lg:py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div ref={titleRef} className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">The Pervasive Problem of Fakes</h2>
@@ -77,7 +77,7 @@ export default function ProblemSection() {
             <div 
               key={index}
               ref={el => cardsRef.current[index] = el}
-              className="text-center p-6 bg-card rounded-lg border border-border/50 opacity-0"
+              className="text-center p-6 bg-card rounded-lg border border-border/50"
             >
               <div className="flex justify-center mb-4">{problem.icon}</div>
               <h3 className="text-xl font-semibold mb-2">{problem.title}</h3>
