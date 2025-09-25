@@ -1,16 +1,38 @@
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, User } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useUser } from "@/firebase";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function Header() {
+  const { user, isUserLoading } = useUser();
+
   return (
     <header className="fixed top-0 left-0 right-0 z-10 bg-background/50 backdrop-blur-sm">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <ShieldCheck className="w-8 h-8 text-primary" />
             <span className="text-xl font-bold text-glow-primary">FMCG ChainGuard</span>
+          </Link>
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            {!isUserLoading && (
+              <>
+                {user ? (
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link href="/dashboard">
+                      <User />
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button asChild>
+                    <Link href="/login">Login</Link>
+                  </Button>
+                )}
+              </>
+            )}
           </div>
-          <ThemeToggle />
         </div>
       </div>
     </header>

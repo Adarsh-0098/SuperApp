@@ -78,13 +78,29 @@ const ThreeScene = () => {
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
     scene.add(ambientLight);
 
-    const pointLight = new THREE.PointLight('#7DF9FF', 100, 100);
+    const pointLight = new THREE.PointLight(getComputedStyle(document.documentElement).getPropertyValue('--primary'), 100, 100);
     pointLight.position.set(2, 5, 5);
     scene.add(pointLight);
 
-    const pointLight2 = new THREE.PointLight('#39FF14', 50, 100);
+    const pointLight2 = new THREE.PointLight(getComputedStyle(document.documentElement).getPropertyValue('--accent'), 50, 100);
     pointLight2.position.set(-5, -3, 3);
     scene.add(pointLight2);
+
+    const themeObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.attributeName === 'class') {
+                const newPrimaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+                const newAccentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+                pointLight.color = new THREE.Color(newPrimaryColor);
+                pointLight2.color = new THREE.Color(newAccentColor);
+                material.color = new THREE.Color(newPrimaryColor);
+                material.emissive = new THREE.Color(newPrimaryColor);
+                wireframeMaterial.color = new THREE.Color(newPrimaryColor);
+            }
+        });
+    });
+
+    themeObserver.observe(document.documentElement, { attributes: true });
     
     gsap.to(canGroup.rotation, {
       y: Math.PI * 2,
@@ -129,6 +145,7 @@ const ThreeScene = () => {
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      themeObserver.disconnect();
       renderer.dispose();
       geometry.dispose();
       material.dispose();
