@@ -50,7 +50,7 @@ const ThreeScene = () => {
     const geometry = new THREE.CylinderGeometry(1, 1, 3, 32);
 
     const material = new THREE.MeshStandardMaterial({
-      color: '#0a2f3c',
+      color: '#7DF9FF',
       metalness: 0.9,
       roughness: 0.1,
       emissive: '#7DF9FF',
