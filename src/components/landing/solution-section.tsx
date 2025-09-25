@@ -1,0 +1,42 @@
+import { CheckCircle, Zap } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+
+export default function SolutionSection() {
+  return (
+    <section className="py-20 lg:py-32 bg-card">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-glow-primary">Our Revolutionary Solution</h2>
+            <p className="text-lg text-muted-foreground mb-6">
+              FMCG ChainGuard leverages a powerful combination of technologies to create an unbreakable chain of trust from manufacturer to consumer.
+            </p>
+            <ul className="space-y-4">
+              <li className="flex items-start">
+                <CheckCircle className="w-6 h-6 text-accent mr-4 mt-1 shrink-0" />
+                <span><span className="font-semibold text-accent">Immutable Ledger:</span> Every product journey is recorded on a tamper-proof blockchain.</span>
+              </li>
+              <li className="flex items-start">
+                <CheckCircle className="w-6 h-6 text-accent mr-4 mt-1 shrink-0" />
+                <span><span className="font-semibold text-accent">Instant Verification:</span> Consumers can instantly verify product authenticity with a simple scan.</span>
+              </li>
+              <li className="flex items-start">
+                <CheckCircle className="w-6 h-6 text-accent mr-4 mt-1 shrink-0" />
+                <span><span className="font-semibold text-accent">AI-Powered Insights:</span> Our platform analyzes supply chain data to proactively identify potential threats.</span>
+              </li>
+            </ul>
+          </div>
+          <div className="flex items-center justify-center">
+            <Card className="relative p-8 border-2 border-primary/50 bg-background/30 backdrop-blur-sm box-glow-primary">
+              <CardContent className="flex flex-col items-center justify-center text-center">
+                <Zap className="w-24 h-24 text-primary animate-pulse" />
+                <h3 className="mt-6 text-2xl font-bold">The SuperApp</h3>
+                <p className="mt-2 text-muted-foreground">One app to secure, verify, and engage with your favorite brands.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
