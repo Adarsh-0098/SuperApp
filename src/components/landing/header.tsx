@@ -1,3 +1,5 @@
+"use client";
+
 import { ShieldCheck, User } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useUser } from "@/firebase";
