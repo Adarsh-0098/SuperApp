@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Header() {
   return (
@@ -9,6 +10,7 @@ export default function Header() {
             <ShieldCheck className="w-8 h-8 text-primary" />
             <span className="text-xl font-bold text-glow-primary">FMCG ChainGuard</span>
           </div>
+          <ThemeToggle />
         </div>
       </div>
     </header>
