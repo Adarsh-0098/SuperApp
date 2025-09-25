@@ -1,0 +1,61 @@
+/**
+ * @fileoverview Firestore Security Rules for the application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for the /users/{userId} collection.
+ * Only the authenticated user matching the {userId} can read or write their own document.
+ *
+ * Data Structure:
+ * All user data is stored under the /users/{userId} path, where {userId} corresponds to the
+ * Firebase Authentication UID. Each document contains user account information, including
+ * email and creation date.
+ *
+ * Key Security Decisions:
+ * - User listing is explicitly denied to protect user privacy.
+ * - Data validation is minimal in this prototype phase, focusing on authorization.
+ * - Rules are designed for Authorization Independence, avoiding `get()` calls.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces strict user-ownership for accessing user account data.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user creates their own document with matching UID.
+     *    Request: { "auth": { "uid": "user_abc" }, "resource.data.id": "user_abc" }
+     * @allow (get, update, delete) - Authenticated user accesses their own document.
+     *    Request: { "auth": { "uid": "user_abc" } }
+     * @deny (create, get, update, delete) - Any other user tries to access this document.
+     *    Request: { "auth": { "uid": "user_xyz" } }
+     * @principle Enforces document ownership for all read and write operations.
+     */
+    match /users/{userId} {
+      // Helper function to check if the authenticated user is the owner of the document.
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      // Helper function to check if the authenticated user is the owner of the EXISTING document.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Allow a user to create their own document, but enforce that the 'id' field
+      // in the document matches their UID.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+
+      // Allow a user to read their own document.
+      allow get: if isOwner(userId);
+
+      // Allow a user to list their own document.
+      allow list: if isOwner(userId);
+
+      // Allow a user to update their own document. Enforce that the 'id' field (representing ownership) is immutable.
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+
+      // Allow a user to delete their own document.
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
