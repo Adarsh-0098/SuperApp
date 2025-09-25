@@ -47,7 +47,7 @@ const ThreeScene = () => {
 
 
     const canGroup = new THREE.Group();
-    const geometry = new THREE.CylinderGeometry(1, 1, 3, 32);
+    const geometry = new THREE.CylinderGeometry(0.8, 0.8, 4, 32);
 
     const material = new THREE.MeshStandardMaterial({
       color: '#7DF9FF',
