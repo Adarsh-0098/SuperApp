@@ -107,18 +107,17 @@ export default function InfoSections() {
     
     const ctx = gsap.context(() => {
       sections.forEach((section, i) => {
-        const content = section.querySelector('.section-content');
+        const sectionContent = section.querySelector('.section-content');
         
-        gsap.from(content, {
+        gsap.from(sectionContent, {
           opacity: 0,
-          y: 50,
+          x: i % 2 === 0 ? -100 : 100,
           duration: 1,
           scrollTrigger: {
             trigger: section,
-            start: "top 60%",
-            end: "bottom 80%",
+            start: "top 80%",
+            end: "bottom 90%",
             toggleActions: "play none none reverse",
-            // markers: {startColor: "purple", endColor: "fuchsia", indent: 200 * i},
           }
         });
       });
@@ -128,9 +127,9 @@ export default function InfoSections() {
   }, []);
 
   return (
-    <div ref={containerRef} className="info-sections-container relative">
+    <div ref={containerRef} className="info-sections-container relative overflow-x-hidden">
       {sectionsContent.map((section, index) => (
-        <section key={section.id} id={section.id} className="info-section h-screen w-full flex items-center justify-center relative">
+        <section key={section.id} id={section.id} className="info-section py-24">
           <div className="section-content container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-4xl">
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4">{section.title}</h2>
             <p className="text-lg text-muted-foreground mb-12">{section.subtitle}</p>
@@ -174,11 +173,13 @@ export default function InfoSections() {
             {section.type === "features" && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {section.content.map((feature, i) => (
-                        <div id={feature.id} key={i} className="p-6 bg-card/50 rounded-lg border border-border/50 backdrop-blur-sm">
-                           <div className="mb-4 flex justify-center">{feature.icon}</div>
-                           <h3 className="text-xl font-semibold">{feature.title}</h3>
-                           <p className="text-sm text-muted-foreground mt-2">{feature.description}</p>
-                        </div>
+                        <Card id={feature.id} key={i} className="p-6 bg-card/50 rounded-lg border border-border/50 backdrop-blur-sm">
+                           <CardContent className="flex flex-col items-center text-center p-0">
+                             <div className="mb-4 flex justify-center">{feature.icon}</div>
+                             <h3 className="text-xl font-semibold">{feature.title}</h3>
+                             <p className="text-sm text-muted-foreground mt-2">{feature.description}</p>
+                           </CardContent>
+                        </Card>
                     ))}
                 </div>
             )}

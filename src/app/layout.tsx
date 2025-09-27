@@ -3,8 +3,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { FirebaseClientProvider } from '@/firebase';
-import ThreeScene from '@/components/landing/three-scene';
-import { AnimationProvider } from '@/context/animation-context';
 
 export const metadata: Metadata = {
   title: 'FMCG ChainGuard',
@@ -31,12 +29,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <FirebaseClientProvider>
-            <AnimationProvider>
-              <div className="relative z-0">
-                {children}
-              </div>
-              <ThreeScene />
-            </AnimationProvider>
+            {children}
             <Toaster />
           </FirebaseClientProvider>
         </ThemeProvider>
