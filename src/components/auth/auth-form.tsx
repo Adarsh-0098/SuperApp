@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -71,7 +71,7 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
     }
   };
 
-  useMemo(() => {
+  useEffect(() => {
     if (user && !isUserLoading) {
       router.push("/dashboard/manufacturer");
     }
