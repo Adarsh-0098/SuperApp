@@ -26,6 +26,16 @@ const ThreeScene = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
+    // Mouse tracking
+    const mouse = new THREE.Vector2();
+    const handleMouseMove = (event: MouseEvent) => {
+        // Normalize mouse position to range [-1, 1]
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -((event.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+
+
     // Galaxy Generation
     const particlesCount = 50000;
     const positions = new Float32Array(particlesCount * 3);
@@ -119,6 +129,15 @@ const ThreeScene = () => {
       particles.rotation.y = elapsedTime * 0.02;
       cubeGroup.rotation.y = elapsedTime * 0.03;
 
+      // Mouse Parallax Effect
+      const parallaxX = mouse.x * 0.2;
+      const parallaxY = -mouse.y * 0.2;
+      
+      particles.rotation.y += (parallaxX - particles.rotation.y) * 0.02;
+      particles.rotation.x += (parallaxY - particles.rotation.x) * 0.02;
+
+      cubeGroup.rotation.y += (parallaxX - cubeGroup.rotation.y) * 0.03;
+      cubeGroup.rotation.x += (parallaxY - cubeGroup.rotation.x) * 0.03;
 
       renderer.render(scene, camera);
       window.requestAnimationFrame(tick);
@@ -138,6 +157,7 @@ const ThreeScene = () => {
     // Cleanup
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
       renderer.dispose();
       particlesGeometry.dispose();
       particlesMaterial.dispose();
