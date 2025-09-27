@@ -32,7 +32,7 @@ const ThreeScene = () => {
     const colors = new Float32Array(particlesCount * 3);
 
     const colorInside = new THREE.Color('#3078d0'); // Blueish
-    const colorOutside = new THREEర.Color('#ffffff'); // White
+    const colorOutside = new THREE.Color('#ffffff'); // White
 
     for (let i = 0; i < particlesCount; i++) {
       const i3 = i * 3;
