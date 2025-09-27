@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
@@ -13,8 +14,14 @@ const AnimationContext = createContext<AnimationContextType | undefined>(undefin
 export const AnimationProvider = ({ children }: { children: ReactNode }) => {
   const [isAnimating, setIsAnimating] = useState(false);
 
-  const startAnimation = () => setIsAnimating(true);
-  const stopAnimation = () => setIsAnimating(false);
+  const startAnimation = () => {
+    console.log("Starting animation");
+    setIsAnimating(true);
+  }
+  const stopAnimation = () => {
+    console.log("Stopping animation");
+    setIsAnimating(false);
+  }
 
   return (
     <AnimationContext.Provider value={{ isAnimating, startAnimation, stopAnimation }}>
@@ -30,3 +37,5 @@ export const useAnimation = () => {
   }
   return context;
 };
+
+    

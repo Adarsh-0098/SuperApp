@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ export default function GetStartedPage() {
     startAnimation();
     setTimeout(() => {
       router.push("/home");
-    }, 1500); // Wait for part of the animation before navigating
+    }, 2500); // Wait for zoom animation to largely complete
   };
 
   return (
@@ -34,3 +35,5 @@ export default function GetStartedPage() {
     </div>
   );
 }
+
+    
