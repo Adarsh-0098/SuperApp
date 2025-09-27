@@ -144,7 +144,6 @@ const ThreeScene = () => {
       cubeGeometry.dispose();
       cubeMaterial.dispose();
       scene.remove(particles, cubeGroup);
-      scene.clear();
     };
   }, []);
 
