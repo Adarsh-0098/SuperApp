@@ -47,7 +47,7 @@ const ThreeScene = () => {
 
 
     const canGroup = new THREE.Group();
-    const geometry = new THREE.CylinderGeometry(0.8, 0.8, 4, 32);
+    const geometry = new THREE.CylinderGeometry(0.5, 0.5, 4, 32);
 
     const material = new THREE.MeshStandardMaterial({
       color: '#7DF9FF',
@@ -72,7 +72,6 @@ const ThreeScene = () => {
     canGroup.add(wireframe);
 
     scene.add(canGroup);
-    canGroup.position.x = -5; // Start can on the left
     canGroup.rotation.x = 0.2;
     canGroup.rotation.z = -0.1;
     
@@ -110,23 +109,57 @@ const ThreeScene = () => {
       ease: 'none',
     });
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: 'body',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 1,
-      },
-    });
+    const sections = document.querySelectorAll('.info-section');
+    if (sections.length > 0) {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.info-sections-container',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.5,
+          pin: true,
+        },
+      });
 
-    tl.to(canGroup.position, { x: 5 }) // Move can from left to right
-      .to(canGroup.rotation, { x: -0.5, z: 0.2 }, 0);
+      tl.to(canGroup.position, { x: 0, y: 0, z: 0 }, 0)
+        .to(canGroup.rotation, { x: 0, y: 0, z: 0 }, 0)
+
+      // Section 1: Problem
+      .to(canGroup.position, { x: 3.5, y: 0, z: 2 }, 'problem')
+      .to(canGroup.rotation, { x: Math.PI / 4, y: -Math.PI / 6 }, 'problem')
+
+      // Section 2: Solution
+      .to(canGroup.position, { x: -3.5, y: -1, z: 1 }, 'solution')
+      .to(canGroup.rotation, { x: -Math.PI / 8, y: Math.PI / 4 }, 'solution')
+
+      // Section 3: Features
+      .to(canGroup.position, { x: 0, y: 1, z: 3 }, 'features_start')
+      .to(canGroup.rotation, { x: 0, y: 0, z: 0 }, 'features_start')
+
+      // Feature 1
+      .to(canGroup.position, { x: 4, y: 0, z: 0 }, 'feature1')
+      .to(canGroup.rotation, { y: -Math.PI / 2.2 }, 'feature1')
+      
+      // Feature 2
+      .to(canGroup.position, { x: -4, y: 0, z: 0 }, 'feature2')
+      .to(canGroup.rotation, { y: Math.PI / 2.2 }, 'feature2')
+      
+      // Feature 3
+      .to(canGroup.position, { x: 4, y: -2, z: 1 }, 'feature3')
+      .to(canGroup.rotation, { y: -Math.PI / 1.8 }, 'feature3')
+      
+      // Feature 4
+      .to(canGroup.position, { x: -4, y: -2, z: 1 }, 'feature4')
+      .to(canGroup.rotation, { y: Math.PI / 1.8 }, 'feature4')
+      
+      .to({}, { duration: 0.1 }); // Empty tween to ensure the timeline completes
+    }
+
 
     const clock = new THREE.Clock();
     const tick = () => {
       const elapsedTime = clock.getElapsedTime();
       
-      canGroup.position.y += Math.sin(elapsedTime * 0.5) * 0.001;
       stars.rotation.y = elapsedTime * 0.01;
       stars.rotation.x = elapsedTime * 0.005;
 
@@ -147,6 +180,9 @@ const ThreeScene = () => {
     return () => {
       window.removeEventListener('resize', handleResize);
       themeObserver.disconnect();
+      if(ScrollTrigger.getById('scroll-timeline')) {
+        ScrollTrigger.getById('scroll-timeline')?.kill();
+      }
       renderer.dispose();
       geometry.dispose();
       material.dispose();
