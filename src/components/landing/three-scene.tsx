@@ -33,7 +33,7 @@ const ThreeScene = () => {
     scene.add(directionalLight);
 
     // Product Can
-    const canGeometry = new THREE.CylinderGeometry(0.5, 0.5, 2.5, 32);
+    const canGeometry = new THREE.CylinderGeometry(0.4, 0.4, 2.8, 32);
     const canMaterial = new THREE.MeshStandardMaterial({ 
         color: '#00BFFF',
         metalness: 0.7,
@@ -75,20 +75,23 @@ const ThreeScene = () => {
     tl.to(can.rotation, { y: Math.PI * 2, x: Math.PI * 0.5 }, 0);
     tl.to(camera.position, { z: 15 }, 0);
 
-    // Section 1: Hero
+    // Section 1: Problem
     tl.to(can.position, { x: 0, y: 0, z: 0 }, 'problem');
     tl.to(can.rotation, { y: Math.PI * 2.5, x: 0 }, 'problem');
     tl.to(camera.position, { x: 0, y: 0, z: 8 }, 'problem');
+    tl.to(can.scale, { x: 1, y: 1, z: 1 }, 'problem');
 
     // Section 2: Solution
     tl.to(can.position, { x: -3, y: -0.5, z: 2 }, 'solution');
     tl.to(can.rotation, { y: Math.PI * 3, x: -Math.PI * 0.2 }, 'solution');
     tl.to(camera.position, { x: -2, y: 0, z: 12 }, 'solution');
+    tl.to(can.scale, { x: 1.2, y: 1.2, z: 1.2 }, 'solution');
     
     // Section 3: Features
     tl.to(can.position, { x: 4, y: 0, z: -2 }, 'features');
     tl.to(can.rotation, { y: Math.PI * 4, x: Math.PI * 0.1 }, 'features');
     tl.to(camera.position, { x: 2, y: 0.5, z: 10 }, 'features');
+    tl.to(can.scale, { x: 1.5, y: 1.5, z: 1.5 }, 'features');
 
 
     // Animation
@@ -116,7 +119,9 @@ const ThreeScene = () => {
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      renderer.dispose();
+      if (renderer) {
+        renderer.dispose();
+      }
       canGeometry.dispose();
       canMaterial.dispose();
       particlesGeometry.dispose();
