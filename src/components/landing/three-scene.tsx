@@ -13,9 +13,10 @@ const ThreeScene = () => {
   useEffect(() => {
     if (!canvasRef.current) return;
 
+    // Scene setup
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 0, 10);
+    camera.position.z = 5;
 
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
@@ -25,83 +26,91 @@ const ThreeScene = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-    scene.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    directionalLight.position.set(5, 5, 5);
-    scene.add(directionalLight);
+    // Galaxy Generation
+    const particlesCount = 7000;
+    const positions = new Float32Array(particlesCount * 3);
+    const colors = new Float32Array(particlesCount * 3);
 
-    // Product Can
-    const canGeometry = new THREE.CylinderGeometry(0.4, 0.4, 2.8, 32);
-    const canMaterial = new THREE.MeshStandardMaterial({ 
-        color: '#00BFFF',
-        metalness: 0.7,
-        roughness: 0.3,
-        emissive: '#003366',
-        emissiveIntensity: 0.5
-    });
-    const can = new THREE.Mesh(canGeometry, canMaterial);
-    scene.add(can);
+    const colorInside = new THREE.Color('#3078d0'); // Blueish
+    const colorOutside = new THREEర.Color('#ffffff'); // White
 
-    // Galaxy Particle System
-    const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = 5000;
-    const posArray = new Float32Array(particlesCount * 3);
+    for (let i = 0; i < particlesCount; i++) {
+      const i3 = i * 3;
+      const radius = Math.random() * 20;
+      const spinAngle = radius * 3;
+      const branchAngle = (i % 5) / 5 * Math.PI * 2;
 
-    for (let i = 0; i < particlesCount * 3; i++) {
-        posArray[i] = (Math.random() - 0.5) * 50;
+      const randomX = Math.pow(Math.random(), 2) * (Math.random() < 0.5 ? 1 : -1) * 5;
+      const randomY = Math.pow(Math.random(), 2) * (Math.random() < 0.5 ? 1 : -1) * 5;
+      const randomZ = Math.pow(Math.random(), 2) * (Math.random() < 0.5 ? 1 : -1) * 5;
+
+      positions[i3] = Math.cos(branchAngle + spinAngle) * radius + randomX;
+      positions[i3 + 1] = randomY;
+      positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randomZ;
+      
+      const mixedColor = colorInside.clone();
+      mixedColor.lerp(colorOutside, radius / 20);
+
+      colors[i3] = mixedColor.r;
+      colors[i3 + 1] = mixedColor.g;
+      colors[i3 + 2] = mixedColor.b;
     }
 
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesGeometry = new THREE.BufferGeometry();
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
     const particlesMaterial = new THREE.PointsMaterial({
-        size: 0.025,
-        color: '#ffffff'
+      size: 0.05,
+      sizeAttenuation: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexColors: true,
     });
-    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
-    scene.add(particlesMesh);
 
+    const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particles);
 
-    // GSAP Scroll-triggered Animation
+    // GSAP Scroll-triggered Animation for camera zoom
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: 'body',
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 1,
+        scrub: 1.5,
       }
     });
 
-    tl.to(can.rotation, { y: Math.PI * 2, x: Math.PI * 0.5 }, 0);
-    tl.to(camera.position, { z: 15 }, 0);
+    tl.to(camera.position, { z: -15 }, 'start');
 
-    // Section 1: Problem
-    tl.to(can.position, { x: 0, y: 0, z: 0 }, 'problem');
-    tl.to(can.rotation, { y: Math.PI * 2.5, x: 0 }, 'problem');
-    tl.to(camera.position, { x: 0, y: 0, z: 8 }, 'problem');
-    tl.to(can.scale, { x: 1, y: 1, z: 1 }, 'problem');
-
-    // Section 2: Solution
-    tl.to(can.position, { x: -3, y: -0.5, z: 2 }, 'solution');
-    tl.to(can.rotation, { y: Math.PI * 3, x: -Math.PI * 0.2 }, 'solution');
-    tl.to(camera.position, { x: -2, y: 0, z: 12 }, 'solution');
-    tl.to(can.scale, { x: 1.2, y: 1.2, z: 1.2 }, 'solution');
-    
-    // Section 3: Features
-    tl.to(can.position, { x: 4, y: 0, z: -2 }, 'features');
-    tl.to(can.rotation, { y: Math.PI * 4, x: Math.PI * 0.1 }, 'features');
-    tl.to(camera.position, { x: 2, y: 0.5, z: 10 }, 'features');
-    tl.to(can.scale, { x: 1.5, y: 1.5, z: 1.5 }, 'features');
+    // Section-based rotation
+    tl.to(particles.rotation, { x: 0.2, y: 0.5 }, 'problem');
+    tl.to(particles.rotation, { x: -0.2, y: 1.0 }, 'solution');
+    tl.to(particles.rotation, { x: 0, y: 1.5 }, 'features');
 
 
-    // Animation
+    // Mouse movement parallax
+    const cursor = { x: 0, y: 0 };
+    const handleMouseMove = (event: MouseEvent) => {
+        cursor.x = event.clientX / window.innerWidth - 0.5;
+        cursor.y = -(event.clientY / window.innerHeight - 0.5);
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+
+    // Animation loop
     const clock = new THREE.Clock();
     const tick = () => {
       const elapsedTime = clock.getElapsedTime();
+
+      // Parallax effect
+      const parallaxX = cursor.x * 2;
+      const parallaxY = cursor.y * 2;
+      camera.position.x += (parallaxX - camera.position.x) * 0.02;
+      camera.position.y += (parallaxY - camera.position.y) * 0.02;
       
-      // Animate particles
-      particlesMesh.rotation.y = elapsedTime * 0.05;
-      
+      // Twinkle/rotate
+      particles.rotation.y = elapsedTime * 0.02;
+
       renderer.render(scene, camera);
       window.requestAnimationFrame(tick);
     };
@@ -117,13 +126,11 @@ const ThreeScene = () => {
 
     window.addEventListener('resize', handleResize);
 
+    // Cleanup
     return () => {
       window.removeEventListener('resize', handleResize);
-      if (renderer) {
-        renderer.dispose();
-      }
-      canGeometry.dispose();
-      canMaterial.dispose();
+      window.removeEventListener('mousemove', handleMouseMove);
+      renderer.dispose();
       particlesGeometry.dispose();
       particlesMaterial.dispose();
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
