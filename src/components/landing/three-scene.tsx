@@ -30,7 +30,6 @@ const ThreeScene = () => {
     const particlesCount = 50000;
     const positions = new Float32Array(particlesCount * 3);
     const colors = new Float32Array(particlesCount * 3);
-    const sizes = new Float32Array(particlesCount);
     
     const colorInside = new THREE.Color('#3078d0'); // Blueish
     const colorOutside = new THREE.Color('#ffffff'); // White
@@ -49,14 +48,11 @@ const ThreeScene = () => {
       colors[i3] = mixedColor.r;
       colors[i3 + 1] = mixedColor.g;
       colors[i3 + 2] = mixedColor.b;
-
-      sizes[i] = Math.random() * 1.5 + 0.5;
     }
 
     const particlesGeometry = new THREE.BufferGeometry();
     particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    particlesGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
     
     const particlesMaterial = new THREE.PointsMaterial({
       size: 0.05,
@@ -68,6 +64,40 @@ const ThreeScene = () => {
 
     const particles = new THREE.Points(particlesGeometry, particlesMaterial);
     scene.add(particles);
+
+    // Cube Generation
+    const cubeCount = 200;
+    const cubeGroup = new THREE.Group();
+    const cubeGeometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+    const cubeMaterial = new THREE.MeshBasicMaterial({
+        color: '#ffffff',
+        transparent: true,
+        opacity: 0.3,
+        blending: THREE.AdditiveBlending,
+    });
+
+    for (let i = 0; i < cubeCount; i++) {
+        const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+
+        const scale = Math.random() * 0.5 + 0.5;
+        cube.scale.set(scale, scale, scale);
+
+        cube.position.set(
+            (Math.random() - 0.5) * 30,
+            (Math.random() - 0.5) * 30,
+            (Math.random() - 0.5) * 30
+        );
+        
+        cube.rotation.set(
+            Math.random() * Math.PI,
+            Math.random() * Math.PI,
+            0
+        );
+        
+        cubeGroup.add(cube);
+    }
+    scene.add(cubeGroup);
+
 
     // Scroll-based camera animation
     gsap.to(camera.position, {
@@ -87,6 +117,8 @@ const ThreeScene = () => {
       
       // Twinkle/rotate
       particles.rotation.y = elapsedTime * 0.02;
+      cubeGroup.rotation.y = elapsedTime * 0.03;
+
 
       renderer.render(scene, camera);
       window.requestAnimationFrame(tick);
@@ -109,6 +141,9 @@ const ThreeScene = () => {
       renderer.dispose();
       particlesGeometry.dispose();
       particlesMaterial.dispose();
+      cubeGeometry.dispose();
+      cubeMaterial.dispose();
+      scene.remove(particles, cubeGroup);
       scene.clear();
     };
   }, []);
