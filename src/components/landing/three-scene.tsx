@@ -51,36 +51,63 @@ const ThreeScene = () => {
     rightRail.position.set(0, railHeight / 2 + 0.1, 2.1);
     beltGroup.add(rightRail);
 
-    // Products (Cans)
-    const cans: THREE.Mesh[] = [];
-    const canCount = 5;
-    const canGeometry = new THREE.CylinderGeometry(0.5, 0.5, 1.5, 32);
-    const canMaterial = new THREE.MeshStandardMaterial({ color: '#ff4136', metalness: 0.7, roughness: 0.3 });
+    // Products
+    const productTypes = [
+        {
+            geometry: new THREE.BoxGeometry(1, 1.5, 0.75),
+            material: new THREE.MeshStandardMaterial({ color: '#f9a825', metalness: 0.3, roughness: 0.7 }),
+            scale: 1,
+            yOffset: 1.5 / 2,
+        },
+        {
+            geometry: new THREE.CylinderGeometry(0.4, 0.4, 1.8, 32),
+            material: new THREE.MeshStandardMaterial({ color: '#2ecc71', metalness: 0.2, roughness: 0.5 }),
+            scale: 1,
+            yOffset: 1.8 / 2,
+        },
+        {
+            geometry: new THREE.CylinderGeometry(0.6, 0.6, 1.2, 32),
+            material: new THREE.MeshStandardMaterial({ color: '#e74c3c', metalness: 0.8, roughness: 0.2 }),
+            scale: 1,
+            yOffset: 1.2 / 2,
+        },
+        {
+            geometry: new THREE.CylinderGeometry(0.7, 0.7, 0.8, 32),
+            material: new THREE.MeshStandardMaterial({ color: '#3498db', metalness: 0.7, roughness: 0.3 }),
+            scale: 1,
+            yOffset: 0.8 / 2,
+        }
+    ];
+    
+    const products: THREE.Mesh[] = [];
+    const productCount = 8;
     const beltWidth = 20;
 
-    for (let i = 0; i < canCount; i++) {
-      const can = new THREE.Mesh(canGeometry, canMaterial);
-      can.position.y = 0.1 + 1.5 / 2;
-      can.position.x = (i * (beltWidth / canCount)) - beltWidth / 2 + 2;
-      can.position.z = (Math.random() - 0.5) * 2;
-      scene.add(can);
-      cans.push(can);
+    for (let i = 0; i < productCount; i++) {
+      const productType = productTypes[Math.floor(Math.random() * productTypes.length)];
+      const product = new THREE.Mesh(productType.geometry, productType.material);
+      
+      product.position.y = 0.1 + productType.yOffset;
+      product.position.x = (i * (beltWidth / productCount)) - beltWidth / 2 + (Math.random() * 2 - 1);
+      product.position.z = (Math.random() - 0.5) * 3;
+
+      scene.add(product);
+      products.push(product);
     }
     
     // Animation
     const clock = new THREE.Clock();
     const tick = () => {
-      const elapsedTime = clock.getElapsedTime();
       const speed = 1.5;
 
-      // Animate cans
-      cans.forEach(can => {
-        can.position.x += speed * 0.01;
-        can.rotation.y += 0.02;
+      // Animate products
+      products.forEach(product => {
+        product.position.x += speed * 0.01;
+        product.rotation.y += 0.02;
 
-        if (can.position.x > beltWidth / 2) {
-          can.position.x = -beltWidth / 2;
-          can.position.z = (Math.random() - 0.5) * 2;
+        if (product.position.x > beltWidth / 2) {
+          product.position.x = -beltWidth / 2;
+          product.position.z = (Math.random() - 0.5) * 3;
         }
       });
 
@@ -106,8 +133,10 @@ const ThreeScene = () => {
       beltMaterial.dispose();
       railGeometry.dispose();
       railMaterial.dispose();
-      canGeometry.dispose();
-      canMaterial.dispose();
+      productTypes.forEach(p => {
+          p.geometry.dispose();
+          p.material.dispose();
+      });
     };
   }, []);
 
