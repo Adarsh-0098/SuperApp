@@ -1,3 +1,4 @@
+
 import SmoothScrollProvider from '@/components/smooth-scroll-provider';
 import Header from '@/components/landing/header';
 import HeroSection from '@/components/landing/hero-section';
