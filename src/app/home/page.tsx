@@ -1,5 +1,4 @@
 import SmoothScrollProvider from '@/components/smooth-scroll-provider';
-import ThreeScene from '@/components/landing/three-scene';
 import Header from '@/components/landing/header';
 import HeroSection from '@/components/landing/hero-section';
 import InfoSections from '@/components/landing/info-sections';
@@ -8,7 +7,7 @@ import Footer from '@/components/landing/footer';
 export default function HomePage() {
   return (
     <SmoothScrollProvider>
-      <div className="relative z-0">
+      <div className="relative z-10 bg-background/80">
         <Header />
         <main>
           <HeroSection />
@@ -16,7 +15,6 @@ export default function HomePage() {
         </main>
         <Footer />
       </div>
-      <ThreeScene />
     </SmoothScrollProvider>
   );
 }

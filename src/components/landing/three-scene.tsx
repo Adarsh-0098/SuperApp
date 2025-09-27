@@ -3,12 +3,13 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { useAnimation } from '@/context/animation-context';
 
 const ThreeScene = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { isAnimating } = useAnimation();
+  const animationRef = useRef<gsap.core.Timeline>();
+  const cameraRef = useRef<THREE.PerspectiveCamera>();
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -17,6 +18,7 @@ const ThreeScene = () => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.z = 5;
+    cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
@@ -71,23 +73,10 @@ const ThreeScene = () => {
     const particles = new THREE.Points(particlesGeometry, particlesMaterial);
     scene.add(particles);
 
-    // GSAP Scroll-triggered Animation for camera zoom
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: 'body',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 1.5,
-      }
-    });
-
-    tl.to(camera.position, { z: -15 }, 'start');
-
-    // Section-based rotation
-    tl.to(particles.rotation, { x: 0.2, y: 0.5 }, 'problem');
-    tl.to(particles.rotation, { x: -0.2, y: 1.0 }, 'solution');
-    tl.to(particles.rotation, { x: 0, y: 1.5 }, 'features');
-
+    // GSAP Animation Timeline
+    const tl = gsap.timeline({ paused: true });
+    tl.to(camera.position, { z: -15, duration: 3, ease: 'power2.inOut' });
+    animationRef.current = tl;
 
     // Mouse movement parallax
     const cursor = { x: 0, y: 0 };
@@ -133,9 +122,16 @@ const ThreeScene = () => {
       renderer.dispose();
       particlesGeometry.dispose();
       particlesMaterial.dispose();
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
     };
   }, []);
+
+  useEffect(() => {
+    if (isAnimating) {
+      animationRef.current?.play();
+    } else {
+      animationRef.current?.reverse();
+    }
+  }, [isAnimating]);
 
   return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full -z-10" />;
 };
