@@ -23,7 +23,7 @@ export default function Header() {
               <>
                 {user ? (
                   <Button variant="ghost" size="icon" asChild>
-                    <Link href="/dashboard">
+                    <Link href="/">
                       <User />
                     </Link>
                   </Button>

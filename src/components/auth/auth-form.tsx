@@ -72,7 +72,7 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
 
   useMemo(() => {
     if (user && !isUserLoading) {
-      router.push("/home");
+      router.push("/");
     }
   }, [user, isUserLoading, router]);
 
