@@ -27,7 +27,7 @@ const ThreeScene = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     // Galaxy Generation
-    const particlesCount = 20000;
+    const particlesCount = 50000;
     const positions = new Float32Array(particlesCount * 3);
     const colors = new Float32Array(particlesCount * 3);
     const sizes = new Float32Array(particlesCount);
