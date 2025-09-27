@@ -1,3 +1,4 @@
+
 "use client";
 
 import { ShieldCheck, User } from "lucide-react";
@@ -23,7 +24,7 @@ export default function Header() {
               <>
                 {user ? (
                   <Button variant="ghost" size="icon" asChild>
-                    <Link href="/">
+                    <Link href="/dashboard/manufacturer">
                       <User />
                     </Link>
                   </Button>
