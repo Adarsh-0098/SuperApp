@@ -29,8 +29,7 @@
       "required": [
         "id",
         "email",
-        "creationDate",
-        "role"
+        "creationDate"
       ]
     }
   },
@@ -49,7 +48,13 @@
           "schema": {
             "$ref": "#/backend/entities/UserAccount"
           },
-          "description": "Stores user account information, including email and creation date. Secured by path-based ownership: only the authenticated user (matching {userId}) can access their own document.",
+          "description": "Stores user account information. The security rules ensure that a user can only create, read, or update their own document, enforced by matching the document's `userId` with their authentication UID. This path-based ownership is fundamental to user data privacy in the application.",
+          "rules": {
+            "read": "request.auth != null && request.auth.uid == userId",
+            "create": "request.auth != null && request.auth.uid == userId",
+            "update": "request.auth != null && request.auth.uid == userId",
+            "delete": "false"
+          },
           "params": [
             {
               "name": "userId",
@@ -59,6 +64,6 @@
         }
       }
     ],
-    "reasoning": "This Firestore structure prioritizes security and scalability for the FMCG ChainGuard application, focusing on user authentication for login and signup functionalities. The core principle is Authorization Independence, achieved by avoiding `get()` calls in security rules. The structure is designed to support straightforward security rules and efficient data retrieval.\n\nThe `users` collection stores user account information.  Path-Based ownership (`/users/{userId}`) is used for private user data, which simplifies security rules based on `request.auth.uid`. This design supports the QAP of secure `list` operations by ensuring that listing users is not generally permitted and is only relevant in the context of a specific user's data.\n\nSince there are no collaborative aspects or shared data entities mentioned in the app description, a membership map isn't necessary at this point.\n\nThe application focuses on the UI/UX of a landing page with 3D elements; the data structure is designed to support the essential authentication features for potential future expansion."
+    "reasoning": "This Firestore structure prioritizes security and scalability. The `users` collection stores user-specific data, and its security rules are based on path-based ownership. A user can only access the document where the `userId` in the path matches their own authentication `uid`. This rule is applied to read, create, and update operations, ensuring that users can manage their own profile information (like setting a role) but cannot access or modify anyone else's. Deleting a user document is disabled to maintain data integrity. This approach prevents unauthorized data access and is fundamental for features like role selection and profile management."
   }
 }
