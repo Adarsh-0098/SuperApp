@@ -17,9 +17,19 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, CheckCircle, Copy } from "lucide-react";
 import { format } from "date-fns";
 import { useState } from "react";
+import { generateProductHash, ProductHashInput } from "@/ai/flows/generate-product-hash-flow";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Product name must be at least 2 characters." }),
@@ -29,8 +39,12 @@ const formSchema = z.object({
   price: z.coerce.number().positive({ message: "Price must be a positive number." }),
 });
 
+type ProductSubmission = z.infer<typeof formSchema> & { hash: string };
+
 export function AddProductForm() {
     const [isLoading, setIsLoading] = useState(false);
+    const [result, setResult] = useState<ProductSubmission | null>(null);
+    const { toast } = useToast();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -44,17 +58,45 @@ export function AddProductForm() {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    console.log("Form submitted with values:", values);
-    // TODO: Implement SHA-256 hash generation, smart contract call, and QR code generation
-    
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    console.log("Product registration logic would go here.");
-    setIsLoading(false);
+    try {
+      const hashInput: ProductHashInput = {
+        name: values.name,
+        batch: values.batch,
+        factory: values.factory,
+        date: values.date.toISOString(),
+      };
+      
+      const { hash } = await generateProductHash(hashInput);
+
+      // In a real app, you'd call the smart contract here.
+      // For now, we'll simulate success and show the result.
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setResult({ ...values, hash });
+      form.reset();
+
+    } catch(error) {
+        console.error("Error registering product:", error);
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: "Could not generate a unique hash for the product. Please try again."
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+        title: "Copied to Clipboard",
+        description: "The product hash has been copied."
+    });
+  }
+
   return (
+    <>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField
@@ -158,5 +200,59 @@ export function AddProductForm() {
         </div>
       </form>
     </Form>
+     {result && (
+        <Dialog open={!!result} onOpenChange={(open) => !open && setResult(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <div className="flex justify-center mb-4">
+                    <CheckCircle className="h-16 w-16 text-green-500" />
+                </div>
+              <DialogTitle className="text-center text-2xl">Product Registered!</DialogTitle>
+              <DialogDescription className="text-center">
+                The product has been successfully registered with a unique digital hash.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-1">
+                    <h4 className="text-sm font-medium text-muted-foreground">Product Name</h4>
+                    <p className="font-semibold">{result.name}</p>
+                </div>
+                <div className="space-y-1">
+                    <h4 className="text-sm font-medium text-muted-foreground">Unique Product Hash (SHA-256)</h4>
+                    <div className="flex items-center gap-2">
+                        <p className="text-sm font-mono bg-muted p-2 rounded-md break-all flex-1">{result.hash}</p>
+                        <Button variant="ghost" size="icon" onClick={() => copyToClipboard(result.hash)}>
+                            <Copy className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+                 <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="space-y-1">
+                        <h4 className="font-medium text-muted-foreground">Batch #</h4>
+                        <p>{result.batch}</p>
+                    </div>
+                     <div className="space-y-1">
+                        <h4 className="font-medium text-muted-foreground">Price</h4>
+                        <p>${result.price.toFixed(2)}</p>
+                    </div>
+                    <div className="space-y-1">
+                        <h4 className="font-medium text-muted-foreground">Factory</h4>
+                        <p>{result.factory}</p>
+                    </div>
+                    <div className="space-y-1">
+                        <h4 className="font-medium text-muted-foreground">Mfg. Date</h4>
+                        <p>{format(result.date, "PPP")}</p>
+                    </div>
+                 </div>
+            </div>
+            <DialogFooter className="sm:justify-center">
+              <Button type="button" onClick={() => setResult(null)}>
+                Done
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }
