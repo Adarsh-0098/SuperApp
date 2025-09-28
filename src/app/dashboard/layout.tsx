@@ -50,7 +50,7 @@ export default function DashboardLayout({
           <SidebarContent>
               <SidebarMenu>
                   <SidebarMenuItem>
-                      <SidebarMenuButton href="/dashboard/manufacturer" isActive={true}>
+                      <SidebarMenuButton href="/dashboard/manufacturer">
                           <LayoutDashboard />
                           Manufacturer
                       </SidebarMenuButton>
@@ -65,7 +65,7 @@ export default function DashboardLayout({
             <div className="flex items-center gap-4">
                 <ThemeToggle />
                 <Button variant="ghost" size="icon" asChild>
-                    <Link href="/dashboard/manufacturer">
+                    <Link href="/dashboard/profile">
                         <User />
                     </Link>
                 </Button>
