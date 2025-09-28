@@ -4,7 +4,7 @@
 import { useUser, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useDoc } from "@/firebase/firestore/use-doc";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { ShieldCheck, LayoutDashboard } from "lucide-react";
@@ -23,6 +23,7 @@ export default function DashboardLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
   const isMobile = useIsMobile();
   const firestore = useFirestore();
 
@@ -36,9 +37,14 @@ export default function DashboardLayout({
     }
 
     if (!isUserLoading && user && !isProfileLoading) {
+      // If we are already on the select-role page, do nothing.
+      if (pathname === '/dashboard/select-role') {
+        return;
+      }
+      
       if (userProfile && (userProfile as any).role) {
         // Role exists, stay on current dashboard page or go to default
-        if (router.pathname === '/dashboard/select-role') {
+        if (pathname === '/dashboard' || pathname === '/dashboard/') {
              router.push('/dashboard/manufacturer');
         }
       } else {
@@ -46,7 +52,7 @@ export default function DashboardLayout({
         router.push("/dashboard/select-role");
       }
     }
-  }, [user, isUserLoading, userProfile, isProfileLoading, router]);
+  }, [user, isUserLoading, userProfile, isProfileLoading, router, pathname]);
 
   if (isUserLoading || !user || isProfileLoading) {
     return (
@@ -57,7 +63,7 @@ export default function DashboardLayout({
   }
 
   // Do not render dashboard layout for role selection page
-  if (router.pathname === '/dashboard/select-role') {
+  if (pathname === '/dashboard/select-role') {
       return <main>{children}</main>;
   }
 
@@ -75,7 +81,7 @@ export default function DashboardLayout({
           <SidebarContent>
               <SidebarMenu>
                   <SidebarMenuItem>
-                      <SidebarMenuButton href="/dashboard/manufacturer">
+                      <SidebarMenuButton href="/dashboard/manufacturer" isActive={pathname.startsWith('/dashboard/manufacturer')}>
                           <LayoutDashboard />
                           Manufacturer
                       </SidebarMenuButton>

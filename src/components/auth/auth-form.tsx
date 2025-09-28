@@ -86,7 +86,7 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
   useEffect(() => {
     if (user && !isUserLoading) {
       // The dashboard layout will handle redirection based on role
-      router.push("/dashboard/manufacturer");
+      router.push("/dashboard");
     }
   }, [user, isUserLoading, router]);
 
