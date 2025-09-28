@@ -31,6 +31,9 @@ import {
   initiateEmailSignUp,
 } from "@/firebase/non-blocking-login";
 import { ShieldCheck } from "lucide-react";
+import { doc, setDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase/provider";
+
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -44,6 +47,7 @@ type AuthFormType = "login" | "signup";
 export default function AuthForm({ type }: { type: AuthFormType }) {
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -62,9 +66,17 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
       if (type === "login") {
         initiateEmailSignIn(auth, values.email, values.password);
       } else {
-        initiateEmailSignUp(auth, values.email, values.password);
+        // For signup, we create the user and also create their document in Firestore.
+        const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
+        if (userCredential && userCredential.user) {
+          const userRef = doc(firestore, "users", userCredential.user.uid);
+          await setDoc(userRef, {
+            email: userCredential.user.email,
+            creationDate: new Date().toISOString(),
+            role: "", // Role is initially empty
+          });
+        }
       }
-      // Non-blocking, so we don't await. We'll redirect via the effect below.
     } catch (error) {
       console.error(error);
       setIsLoading(false);
@@ -73,6 +85,7 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
 
   useEffect(() => {
     if (user && !isUserLoading) {
+      // The dashboard layout will handle redirection based on role
       router.push("/dashboard/manufacturer");
     }
   }, [user, isUserLoading, router]);

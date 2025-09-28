@@ -1,7 +1,9 @@
 
 "use client";
 
-import { useUser } from "@/firebase";
+import { useUser, useFirestore } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useDoc } from "@/firebase/firestore/use-doc";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
@@ -22,20 +24,43 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const isMobile = useIsMobile();
+  const firestore = useFirestore();
+
+  const userDocRef = user ? doc(firestore, "users", user.uid) : null;
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push("/login");
+      return;
     }
-  }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
+    if (!isUserLoading && user && !isProfileLoading) {
+      if (userProfile && (userProfile as any).role) {
+        // Role exists, stay on current dashboard page or go to default
+        if (router.pathname === '/dashboard/select-role') {
+             router.push('/dashboard/manufacturer');
+        }
+      } else {
+        // No role, redirect to role selection
+        router.push("/dashboard/select-role");
+      }
+    }
+  }, [user, isUserLoading, userProfile, isProfileLoading, router]);
+
+  if (isUserLoading || !user || isProfileLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <ShieldCheck className="h-12 w-12 animate-pulse text-primary" />
       </div>
     );
   }
+
+  // Do not render dashboard layout for role selection page
+  if (router.pathname === '/dashboard/select-role') {
+      return <main>{children}</main>;
+  }
+
 
   return (
     <SidebarProvider>
