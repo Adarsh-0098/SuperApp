@@ -19,14 +19,12 @@ const roles = [
     title: 'Distributor',
     description: 'Track product movement through the supply chain.',
     icon: <Truck className="w-8 h-8 mb-4 text-primary" />,
-    disabled: true,
   },
   {
     name: 'retailer',
     title: 'Retailer',
     description: 'Verify products and manage inventory.',
     icon: <Store className="w-8 h-8 mb-4 text-primary" />,
-    disabled: true,
   },
 ];
 
@@ -57,8 +55,8 @@ export default function SelectRolePage() {
         {roles.map((role) => (
           <Card
             key={role.name}
-            className={`flex flex-col items-center text-center p-8 transition-all duration-300 box-glow-primary hover:border-primary ${role.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-            onClick={() => !role.disabled && handleRoleSelect(role.name)}
+            className={`flex flex-col items-center text-center p-8 transition-all duration-300 box-glow-primary hover:border-primary cursor-pointer`}
+            onClick={() => handleRoleSelect(role.name)}
           >
             {role.icon}
             <CardHeader className="p-0">
@@ -66,7 +64,6 @@ export default function SelectRolePage() {
             </CardHeader>
             <CardContent className="p-0 mt-2">
               <CardDescription>{role.description}</CardDescription>
-              {role.disabled && <p className="text-xs text-amber-500 mt-2">(Coming Soon)</p>}
             </CardContent>
           </Card>
         ))}

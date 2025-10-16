@@ -16,13 +16,11 @@ const navItems = [
     href: "/dashboard/distributor",
     icon: Truck,
     label: "Distributor",
-    disabled: true,
   },
    {
     href: "/dashboard/retailer",
     icon: Store,
     label: "Retailer",
-    disabled: true,
   },
   {
     href: "/dashboard/profile",
@@ -40,11 +38,10 @@ export default function BottomNavbar() {
         {navItems.map((item) => (
           <Link
             key={item.label}
-            href={item.disabled ? "#" : item.href}
+            href={item.href}
             className={cn(
               "inline-flex flex-col items-center justify-center px-5 hover:bg-muted group",
-              pathname.startsWith(item.href) ? "text-primary" : "text-muted-foreground",
-              item.disabled && "pointer-events-none opacity-50"
+              pathname.startsWith(item.href) ? "text-primary" : "text-muted-foreground"
             )}
           >
             <item.icon className="w-5 h-5 mb-1" />

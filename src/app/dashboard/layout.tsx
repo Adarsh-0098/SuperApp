@@ -71,13 +71,13 @@ function DashboardCoreLayout({ children }: { children: React.ReactNode }) {
                       </SidebarMenuButton>
                   </SidebarMenuItem>
                    <SidebarMenuItem>
-                      <SidebarMenuButton href="/dashboard/distributor" isActive={pathname.startsWith('/dashboard/distributor')} disabled>
+                      <SidebarMenuButton href="/dashboard/distributor" isActive={pathname.startsWith('/dashboard/distributor')}>
                           <Truck />
                           Distributor
                       </SidebarMenuButton>
                   </SidebarMenuItem>
                    <SidebarMenuItem>
-                      <SidebarMenuButton href="/dashboard/retailer" isActive={pathname.startsWith('/dashboard/retailer')} disabled>
+                      <SidebarMenuButton href="/dashboard/retailer" isActive={pathname.startsWith('/dashboard/retailer')}>
                           <Store />
                           Retailer
                       </SidebarMenuButton>
