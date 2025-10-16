@@ -5,10 +5,10 @@ import { ShieldCheck, User } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useAuth } from "@/context/auth-context";
 
 export default function Header() {
-  const user = true; // Mock user
-  const isUserLoading = false; // Mock loading state
+  const { user, loading } = useAuth();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-20 bg-background/50 backdrop-blur-sm">
@@ -20,17 +20,17 @@ export default function Header() {
           </Link>
           <div className="flex items-center gap-4">
             <ThemeToggle />
-            {!isUserLoading && (
+            {!loading && (
               <>
                 {user ? (
                   <Button variant="ghost" size="icon" asChild>
-                    <Link href="/dashboard/manufacturer">
+                    <Link href="/dashboard">
                       <User />
                     </Link>
                   </Button>
                 ) : (
                   <Button asChild>
-                    <Link href="/dashboard/manufacturer">Login</Link>
+                    <Link href="/login">Login</Link>
                   </Button>
                 )}
               </>
