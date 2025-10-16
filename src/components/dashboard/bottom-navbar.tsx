@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, User } from "lucide-react";
+import { LayoutDashboard, User, Truck, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -13,7 +13,19 @@ const navItems = [
     label: "Dashboard",
   },
   {
-    href: "/dashboard/profile", // Assuming a profile page exists or will be created
+    href: "/dashboard/distributor",
+    icon: Truck,
+    label: "Distributor",
+    disabled: true,
+  },
+   {
+    href: "/dashboard/retailer",
+    icon: Store,
+    label: "Retailer",
+    disabled: true,
+  },
+  {
+    href: "/dashboard/profile",
     icon: User,
     label: "Profile",
   },
@@ -24,14 +36,15 @@ export default function BottomNavbar() {
 
   return (
     <div className="fixed bottom-0 left-0 z-50 w-full h-16 bg-background border-t border-border">
-      <div className="grid h-full max-w-lg grid-cols-2 mx-auto font-medium">
+      <div className="grid h-full max-w-lg grid-cols-4 mx-auto font-medium">
         {navItems.map((item) => (
           <Link
             key={item.label}
-            href={item.href}
+            href={item.disabled ? "#" : item.href}
             className={cn(
               "inline-flex flex-col items-center justify-center px-5 hover:bg-muted group",
-              pathname === item.href ? "text-primary" : "text-muted-foreground"
+              pathname.startsWith(item.href) ? "text-primary" : "text-muted-foreground",
+              item.disabled && "pointer-events-none opacity-50"
             )}
           >
             <item.icon className="w-5 h-5 mb-1" />

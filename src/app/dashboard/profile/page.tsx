@@ -4,22 +4,20 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User as UserIcon } from "lucide-react";
-
-// Mock user data
-const mockUser = {
-  displayName: "Demo User",
-  email: "demo@example.com",
-  photoURL: "",
-  uid: "1234567890abcdef",
-  metadata: {
-    creationTime: new Date().toISOString(),
-    lastSignInTime: new Date().toISOString(),
-  }
-};
-
+import { useAuth } from "@/context/auth-context";
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function ProfilePage() {
-  const user = mockUser;
+  const { user, logout } = useAuth();
+
+  if (!user) {
+     return (
+      <div className="flex h-screen items-center justify-center">
+        <ShieldCheck className="h-12 w-12 animate-pulse text-primary" />
+      </div>
+    );
+  }
 
   const getInitials = (email: string | null) => {
     if (!email) return "?";
@@ -28,7 +26,10 @@ export default function ProfilePage() {
 
   return (
     <div className="grid gap-8">
-      <h1 className="text-3xl font-bold">My Profile</h1>
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold">My Profile</h1>
+        <Button onClick={logout} variant="outline">Logout</Button>
+      </div>
       <Card className="box-glow-primary">
         <CardHeader>
           <div className="flex items-center gap-4">
@@ -45,6 +46,10 @@ export default function ProfilePage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
+            <div>
+                <h3 className="text-sm font-medium text-muted-foreground">Selected Role</h3>
+                <p className="text-lg font-mono bg-muted p-2 rounded-md break-all capitalize">{user.role}</p>
+            </div>
             <div>
                 <h3 className="text-sm font-medium text-muted-foreground">User ID</h3>
                 <p className="text-lg font-mono bg-muted p-2 rounded-md break-all">{user.uid}</p>

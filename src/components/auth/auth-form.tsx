@@ -26,6 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
 
 
 const formSchema = z.object({
@@ -40,6 +41,7 @@ type AuthFormType = "login" | "signup";
 export default function AuthForm({ type }: { type: AuthFormType }) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,10 +53,22 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    // Simulate a network request
+    // Simulate a network request & user creation
     await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    login({
+        displayName: "Demo User",
+        email: values.email,
+        photoURL: "",
+        uid: crypto.randomUUID(),
+        metadata: {
+            creationTime: new Date().toISOString(),
+            lastSignInTime: new Date().toISOString(),
+        }
+    });
+
     setIsLoading(false);
-    router.push("/dashboard/manufacturer");
+    router.push("/dashboard");
   };
 
   return (
