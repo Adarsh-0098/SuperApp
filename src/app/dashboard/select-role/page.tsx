@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Building, Store, ArrowRight } from "lucide-react";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const roles = [
   {
@@ -39,19 +41,22 @@ export default function SelectRolePage() {
     if (!user || !selectedRole) return;
 
     setIsLoading(true);
-    try {
-      const userDocRef = doc(firestore, "users", user.uid);
-      await updateDoc(userDocRef, {
-        role: selectedRole,
+    const userDocRef = doc(firestore, "users", user.uid);
+    const roleData = { role: selectedRole };
+    
+    updateDoc(userDocRef, roleData)
+      .then(() => {
+        router.push(`/dashboard/${selectedRole}`);
+      })
+      .catch((error) => {
+        const permissionError = new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'update',
+          requestResourceData: roleData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        setIsLoading(false);
       });
-      // Redirect to the appropriate dashboard based on the selected role
-      router.push(`/dashboard/${selectedRole}`);
-    } catch (error) {
-      console.error("Error updating user role:", error);
-      // Handle error (e.g., show a toast message)
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (

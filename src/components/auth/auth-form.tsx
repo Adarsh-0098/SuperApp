@@ -33,6 +33,8 @@ import {
 import { ShieldCheck } from "lucide-react";
 import { doc, setDoc } from "firebase/firestore";
 import { useFirestore } from "@/firebase/provider";
+import { FirestorePermissionError } from "@/firebase/errors";
+import { errorEmitter } from "@/firebase/error-emitter";
 
 
 const formSchema = z.object({
@@ -70,11 +72,23 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
         const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
         if (userCredential && userCredential.user) {
           const userRef = doc(firestore, "users", userCredential.user.uid);
-          await setDoc(userRef, {
+          const userData = {
             email: userCredential.user.email,
             creationDate: new Date().toISOString(),
             role: "", // Role is initially empty
-          });
+          };
+          setDoc(userRef, userData)
+            .catch(error => {
+                errorEmitter.emit(
+                'permission-error',
+                new FirestorePermissionError({
+                    path: userRef.path,
+                    operation: 'create',
+                    requestResourceData: userData,
+                })
+                );
+                setIsLoading(false);
+            });
         }
       }
     } catch (error) {
