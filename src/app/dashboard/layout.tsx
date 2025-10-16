@@ -1,9 +1,6 @@
 
 "use client";
 
-import { useUser, useFirestore } from "@/firebase";
-import { doc } from "firebase/firestore";
-import { useDoc } from "@/firebase/firestore/use-doc";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
@@ -35,52 +32,8 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isUserLoading } = useUser();
-  const router = useRouter();
   const pathname = usePathname();
   const isMobile = useIsMobile();
-  const firestore = useFirestore();
-
-  const userDocRef = user ? doc(firestore, "users", user.uid) : null;
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
-
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push("/login");
-      return;
-    }
-
-    if (!isUserLoading && user && !isProfileLoading) {
-      // If we are already on the select-role page, do nothing.
-      if (pathname === '/dashboard/select-role') {
-        return;
-      }
-      
-      if (userProfile && (userProfile as any).role) {
-        // Role exists, stay on current dashboard page or go to default
-        if (pathname === '/dashboard' || pathname === '/dashboard/') {
-             router.push('/dashboard/manufacturer');
-        }
-      } else {
-        // No role, redirect to role selection
-        router.push("/dashboard/select-role");
-      }
-    }
-  }, [user, isUserLoading, userProfile, isProfileLoading, router, pathname]);
-
-  if (isUserLoading || !user || isProfileLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <ShieldCheck className="h-12 w-12 animate-pulse text-primary" />
-      </div>
-    );
-  }
-
-  // Do not render dashboard layout for role selection page
-  if (pathname === '/dashboard/select-role') {
-      return <main>{children}</main>;
-  }
-
 
   return (
     <SidebarProvider>

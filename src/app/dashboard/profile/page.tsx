@@ -1,52 +1,26 @@
 
 "use client";
 
-import { useUser } from "@/firebase";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Skeleton } from "@/components/ui/skeleton";
 import { User as UserIcon } from "lucide-react";
 
+// Mock user data
+const mockUser = {
+  displayName: "Demo User",
+  email: "demo@example.com",
+  photoURL: "",
+  uid: "1234567890abcdef",
+  metadata: {
+    creationTime: new Date().toISOString(),
+    lastSignInTime: new Date().toISOString(),
+  }
+};
+
+
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser();
+  const user = mockUser;
 
-  if (isUserLoading) {
-    return (
-      <div className="grid gap-8">
-        <h1 className="text-3xl font-bold">My Profile</h1>
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-4">
-              <Skeleton className="h-16 w-16 rounded-full" />
-              <div className="space-y-2">
-                <Skeleton className="h-6 w-48" />
-                <Skeleton className="h-4 w-64" />
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-5 w-full" />
-            </div>
-             <div className="space-y-1">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-5 w-full" />
-            </div>
-             <div className="space-y-1">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-5 w-full" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null; // Or a message indicating no user is logged in
-  }
-  
   const getInitials = (email: string | null) => {
     if (!email) return "?";
     return email.charAt(0).toUpperCase();

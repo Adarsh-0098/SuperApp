@@ -3,12 +3,12 @@
 
 import { ShieldCheck, User } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export default function Header() {
-  const { user, isUserLoading } = useUser();
+  const user = true; // Mock user
+  const isUserLoading = false; // Mock loading state
 
   return (
     <header className="fixed top-0 left-0 right-0 z-20 bg-background/50 backdrop-blur-sm">
@@ -30,7 +30,7 @@ export default function Header() {
                   </Button>
                 ) : (
                   <Button asChild>
-                    <Link href="/login">Login</Link>
+                    <Link href="/dashboard/manufacturer">Login</Link>
                   </Button>
                 )}
               </>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -25,16 +25,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useAuth, useUser } from "@/firebase";
-import {
-  initiateEmailSignIn,
-  initiateEmailSignUp,
-} from "@/firebase/non-blocking-login";
 import { ShieldCheck } from "lucide-react";
-import { doc, setDoc } from "firebase/firestore";
-import { useFirestore } from "@/firebase/provider";
-import { FirestorePermissionError } from "@/firebase/errors";
-import { errorEmitter } from "@/firebase/error-emitter";
 
 
 const formSchema = z.object({
@@ -48,10 +39,6 @@ type AuthFormType = "login" | "signup";
 
 export default function AuthForm({ type }: { type: AuthFormType }) {
   const router = useRouter();
-  const auth = useAuth();
-  const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
-
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -64,53 +51,11 @@ export default function AuthForm({ type }: { type: AuthFormType }) {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    try {
-      if (type === "login") {
-        initiateEmailSignIn(auth, values.email, values.password);
-      } else {
-        // For signup, we create the user and also create their document in Firestore.
-        const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
-        if (userCredential && userCredential.user) {
-          const userRef = doc(firestore, "users", userCredential.user.uid);
-          const userData = {
-            email: userCredential.user.email,
-            creationDate: new Date().toISOString(),
-            role: "", // Role is initially empty
-          };
-          setDoc(userRef, userData)
-            .catch(error => {
-                errorEmitter.emit(
-                'permission-error',
-                new FirestorePermissionError({
-                    path: userRef.path,
-                    operation: 'create',
-                    requestResourceData: userData,
-                })
-                );
-                setIsLoading(false);
-            });
-        }
-      }
-    } catch (error) {
-      console.error(error);
-      setIsLoading(false);
-    }
+    // Simulate a network request
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setIsLoading(false);
+    router.push("/dashboard/manufacturer");
   };
-
-  useEffect(() => {
-    if (user && !isUserLoading) {
-      // The dashboard layout will handle redirection based on role
-      router.push("/dashboard/manufacturer");
-    }
-  }, [user, isUserLoading, router]);
-
-  if (isUserLoading || user) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <ShieldCheck className="h-12 w-12 animate-pulse text-primary" />
-      </div>
-    );
-  }
 
   return (
     <Card className="w-[400px] box-glow-primary">
