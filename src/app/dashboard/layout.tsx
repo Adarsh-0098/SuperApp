@@ -5,7 +5,7 @@ import { useUser, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useDoc } from "@/firebase/firestore/use-doc";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { ShieldCheck, LayoutDashboard } from "lucide-react";
 import { ShieldCheck as AppIcon, User } from "lucide-react";
@@ -14,6 +14,20 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BottomNavbar from "@/components/dashboard/bottom-navbar";
+
+// Create a client-only wrapper for the ThemeToggle to prevent hydration issues.
+function ClientThemeToggle() {
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!mounted) {
+        return null;
+    }
+
+    return <ThemeToggle />;
+}
 
 
 export default function DashboardLayout({
@@ -94,7 +108,7 @@ export default function DashboardLayout({
         <header className="flex items-center justify-between p-4 border-b">
             {isMobile ? <div></div> : <SidebarTrigger />}
             <div className="flex items-center gap-4">
-                <ThemeToggle />
+                <ClientThemeToggle />
                 <Button variant="ghost" size="icon" asChild>
                     <Link href="/dashboard/profile">
                         <User />
