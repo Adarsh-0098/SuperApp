@@ -51,8 +51,8 @@
           "description": "Stores user account information. The security rules ensure that a user can only create, read, or update their own document, enforced by matching the document's `userId` with their authentication UID. This path-based ownership is fundamental to user data privacy in the application.",
           "rules": {
             "read": "request.auth != null && request.auth.uid == userId",
-            "create": "request.auth != null && request.auth.uid == userId && request.resource.data.role == ''",
-            "update": "request.auth != null && request.auth.uid == userId && request.resource.data.keys().hasOnly(['role'])",
+            "create": "request.auth != null && request.auth.uid == userId",
+            "update": "request.auth != null && request.auth.uid == userId && request.resource.data.keys().hasOnly(['role', 'email', 'creationDate']) && request.resource.data.email == resource.data.email && request.resource.data.creationDate == resource.data.creationDate",
             "delete": "false"
           },
           "params": [
@@ -64,6 +64,6 @@
         }
       }
     ],
-    "reasoning": "This Firestore structure prioritizes security and scalability. The `users` collection stores user-specific data, and its security rules are based on path-based ownership. A user can only access the document where the `userId` in the path matches their own authentication `uid`. The `create` rule now ensures the `role` is empty at signup. The `update` rule is specifically scoped to only allow changes to the `role` field, preventing users from modifying other sensitive data. Deleting a user document is disabled to maintain data integrity."
+    "reasoning": "This Firestore structure prioritizes security and scalability. The `users` collection stores user-specific data, and its security rules are based on path-based ownership. A user can only access the document where the `userId` in the path matches their own authentication `uid`. The `create` rule allows a user to create their own record. The `update` rule is now specifically scoped to only allow changes to the `role` field, preventing users from modifying other sensitive data like email or creationDate. Deleting a user document is disabled to maintain data integrity."
   }
 }
